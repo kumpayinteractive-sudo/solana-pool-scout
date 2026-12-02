@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 PASS_SCORE = 60
-MIN_LIQUIDITY_USD = 5_000
+MIN_LIQUIDITY_USD = 2_000
 
 
 def _num(value) -> float | None:
@@ -45,16 +45,24 @@ def score_pool(attributes: dict, now: datetime | None = None) -> dict:
     change_24h = _num(price_change.get("h24"))
     age_min = _age_minutes(attributes.get("pool_created_at"), now)
 
+    # Bands calibrated 2 Dec 2026 on 55 unique new Solana pools (3 pages of
+    # /onchain/networks/solana/new_pools). In that sample the medians were:
+    # liquidity $1,639, volume 24h $260, transactions 37. The old bands
+    # (liquidity >= $50k, volume >= $100k) were reached by 2/55 and 0/55
+    # pools, so almost every pool scored only its 15 age points.
     breakdown = {
-        "liquidity": 30 if liquidity is not None and liquidity >= 50_000
-        else 20 if liquidity is not None and liquidity >= 10_000
-        else 10 if liquidity is not None and liquidity >= 5_000 else 0,
-        "volume_24h": 25 if volume_24h is not None and volume_24h >= 100_000
-        else 18 if volume_24h is not None and volume_24h >= 25_000
-        else 10 if volume_24h is not None and volume_24h >= 5_000 else 0,
-        "transactions": 20 if total_txns >= 500
+        "liquidity": 30 if liquidity is not None and liquidity >= 20_000
+        else 22 if liquidity is not None and liquidity >= 10_000
+        else 14 if liquidity is not None and liquidity >= 5_000
+        else 7 if liquidity is not None and liquidity >= 2_000 else 0,
+        "volume_24h": 25 if volume_24h is not None and volume_24h >= 10_000
+        else 18 if volume_24h is not None and volume_24h >= 5_000
+        else 12 if volume_24h is not None and volume_24h >= 2_000
+        else 6 if volume_24h is not None and volume_24h >= 500 else 0,
+        "transactions": 20 if total_txns >= 300
         else 14 if total_txns >= 100
-        else 7 if total_txns >= 20 else 0,
+        else 8 if total_txns >= 50
+        else 4 if total_txns >= 20 else 0,
         "age": 5 if age_min is not None and age_min < 15
         else 15 if age_min is not None and age_min < 48 * 60 else 0,
         "price_change": 10 if change_24h is not None and 0 <= change_24h <= 50
@@ -67,8 +75,8 @@ def score_pool(attributes: dict, now: datetime | None = None) -> dict:
         red_flags.append(f"liquidity ${liquidity:,.0f} below ${MIN_LIQUIDITY_USD:,} floor")
     if liquidity is None:
         red_flags.append("liquidity missing from API response")
-    if (volume_24h or 0) < 5_000 and total_txns < 20:
-        red_flags.append("dead pool: volume 24h < $5,000 and fewer than 20 transactions")
+    if (volume_24h or 0) < 500 and total_txns < 20:
+        red_flags.append("dead pool: volume 24h < $500 and fewer than 20 transactions")
     if not (attributes.get("name") or "").strip():
         red_flags.append("missing pool name / base token")
 

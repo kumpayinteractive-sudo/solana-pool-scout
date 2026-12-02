@@ -21,15 +21,15 @@ This is **not** a trading bot. It never swaps, never holds a wallet, never gives
 
 | Component | Weight | Rule |
 |---|---|---|
-| Liquidity (`reserve_in_usd`) | 30 | ≥ $50k = 30, $10k–50k = 20, $5k–10k = 10, < $5k = 0 |
-| Volume 24h (`volume_usd.h24`) | 25 | ≥ $100k = 25, $25k–100k = 18, $5k–25k = 10, < $5k = 0 |
-| Transactions 24h (buys + sells) | 20 | ≥ 500 = 20, 100–500 = 14, 20–100 = 7, < 20 = 0 |
+| Liquidity (`reserve_in_usd`) | 30 | ≥ $20k = 30, $10k–20k = 22, $5k–10k = 14, $2k–5k = 7, < $2k = 0 |
+| Volume 24h (`volume_usd.h24`) | 25 | ≥ $10k = 25, $5k–10k = 18, $2k–5k = 12, $500–2k = 6, < $500 = 0 |
+| Transactions 24h (buys + sells) | 20 | ≥ 300 = 20, 100–300 = 14, 50–100 = 8, 20–50 = 4, < 20 = 0 |
 | Pool age (`pool_created_at`) | 15 | < 48h = 15, but < 15 min = 5 (too new, higher rug risk) |
 | Price change 24h | 10 | 0–50% = 10, 50–200% = 5, > 200% or deeply negative = 0 |
 
-Red flags (instant fail, any score): liquidity < $5,000, or volume 24h < $5,000 **and** transactions < 20, or missing base token.
+Red flags (instant fail, any score): liquidity < $2,000, or volume 24h < $500 **and** transactions < 20, or missing base token.
 
-Thresholds are a starting hypothesis — validate them against real data (see PLAN.md, 4 Dec).
+Bands calibrated 2 Dec 2026 on 55 unique new Solana pools: medians were liquidity $1,639, volume 24h $260, transactions 37. The first bands (liquidity ≥ $50k, volume ≥ $100k) were reached by 2/55 and 0/55 pools. After tuning, 5/55 unique pools (9%) pass at ≥ 60, median score 29 (was 15).
 
 ## Setup
 
