@@ -11,7 +11,7 @@ import os
 
 import requests
 
-DEFAULT_MODEL = "gemini-3.6-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"  # proven working 3 Dec 2026; gemini-3.6-flash and gemini-4-hydrogen both returned 503 that day
 
 _SYSTEM = (
     "You write a short reason why a Solana liquidity pool passed an initial "

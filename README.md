@@ -47,6 +47,7 @@ COINGECKO_API_KEY=your-coingecko-analyst-key
 TELEGRAM_BOT_TOKEN=your-telegram-bot-token
 TELEGRAM_CHAT_ID=your-telegram-chat-id
 GEMINI_API_KEY=your-gemini-api-key  # optional: without it, reasons use a template
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 Get the CoinGecko key from the Long Tail hackathon API access form. Create the Telegram bot via `@BotFather` (`/newbot`), add it to a channel/group as admin, and use that chat's ID.
